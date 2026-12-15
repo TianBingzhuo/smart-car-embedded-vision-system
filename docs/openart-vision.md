@@ -1,71 +1,47 @@
-# OpenART Vision Notes
+# OpenART vision notes
 
-We used OpenART modules for the visual recognition and target-detection parts of the competition. This note documents the scripts, labels, serial command modes, and deployment conventions that the vision side of our car relied on.
+Which board ran classification? The [original deployment note](../firmware/openart/README.zh-CN.txt) says “upper”, but the classification code lives in a file named `art_down.py`. The archived files alone cannot establish which scripts, models and controller build ran together on the car. The discrepancies below describe the files. They do not establish a fault on the competition vehicle.
 
-The vision work in our team was mainly handled by 么林坤. The Python files in this directory are OpenART-side scripts and deployment helpers — they were written to run on the actual OpenART hardware on the car, not as standalone desktop examples.
+么林坤 led the vision work. The Python scripts target OpenART hardware. The original files remain unchanged.
 
-## Files
+## Command map and deployment
 
-- `firmware/openart/art_up.py`: upper OpenART script.
-- `firmware/openart/art_down.py`: lower OpenART script.
-- `firmware/openart/down/main.py`: deployable lower-board script copy.
-- `firmware/openart/down/cmm_load.py`: model/config loading helper.
-- `firmware/openart/down/cmm_cfg.csv`: configuration table.
-- `firmware/openart/down/labels*.txt`: label files.
-- `firmware/openart/README.zh-CN.txt`: original deployment note.
+| Task | Original note | Archived source |
+|---|---|---|
+| Standby | Send 0 before switching modes | [Main controller](../firmware/rt1064/project/code/box_logic_code.c#L223) writes the character `'0'`. The note does not specify the byte encoding. |
+| Card, letter and number classification | Upper module, commands 1, 2 and 3 | [art_down.py](../firmware/openart/art_down.py#L165-L299) compares received bytes with `0x01`, `0x02` and `0x03`. [down/main.py](../firmware/openart/down/main.py) has identical contents. |
+| Target detection | Lower module, command 4 | [art_up.py](../firmware/openart/art_up.py#L102-L131) checks for `0x04` and calls `tf.detect`. |
+| Installation | Rename the chosen script to `main.py` on its SD card. The marked card holds the detection model. | The [down folder](../firmware/openart/down/) contains labels, a configuration file and a loader. Trained model files are absent. File names alone do not establish physical mounting positions. |
 
-## Runtime Command Modes
+## What travels over UART?
 
-The RT1064 communicates with the OpenART modules over serial, using a simple command convention. Here's what each command does:
+- **Command bytes.** [box_logic_code.c](../firmware/rt1064/project/code/box_logic_code.c#L144) writes `'1'` (ASCII `0x31`) to `UART_INDEX_2`. [art_down.py](../firmware/openart/art_down.py#L133-L165) reads the available bytes and compares the whole result to a single byte, `0x01`. These values differ even when a read returns exactly one byte.
+- **Classification reply.** [art_down.py](../firmware/openart/art_down.py#L126-L131) puts one result byte between `0x7A` and `0x77`. The [UART 2 parser](../firmware/rt1064/project/code/wir_usart.c#L148-L182) assigns the first payload byte to `op_reg_mode` and the second to `op_reg_num`. A one-byte payload would leave the latter unset for this frame.
+- **Detection reply.** [art_up.py](../firmware/openart/art_up.py#L50-L61) sends two values, the absolute X and Y offsets, between the same delimiters. The [UART 4 parser](../firmware/rt1064/project/code/wir_usart.c#L74-L125) reads two coordinate fields. Matching field counts alone cannot confirm the wiring or interpretation.
 
-| Command | Meaning |
-|---|---|
-| `0` | standby / disable active recognition |
-| `1` | upper OpenART recognizes cards |
-| `2` | upper OpenART recognizes letters |
-| `3` | upper OpenART recognizes numbers `1`, `2`, `3` |
-| `4` | lower OpenART runs target detection |
-
-One thing worth mentioning: when switching between functions, you need to send `0` first to put everything in standby, then send the target mode command. We learned this the hard way after some confusing behavior during early testing.
-
-## Model Notes
-
-This repo keeps the OpenART scripts and labels that explain how the vision side worked. The actual trained model files aren't included here. If you add a trained model later, it'd be a good idea to document the dataset source, classes, input size, quantization mode, and intended hardware right next to the model file — your future self will thank you.
+A definitive mapping would require the RT1064 build, UART wiring, the two SD-card images and a byte trace from the same run. Until then, treat the original commands as historical notes.
 
 ---
 
-# 中文版本
-
 # OpenART 视觉笔记
 
-竞赛里的视觉识别和目标检测用的是 OpenART 模块。这个文件记录了视觉部分用到的脚本、标签、串口命令模式和部署约定。
+哪块板负责分类？[原始部署说明](../firmware/openart/README.zh-CN.txt)写的是上位板，实际分类逻辑却出现在名为 `art_down.py` 的文件里。仅凭存档无法确认比赛时同车使用的脚本、模型和主控版本，也无法据此断言实车发生过通信故障。
 
-团队里的视觉工作主要是么林坤负责的。这个目录下的 Python 文件是 OpenART 端的脚本和部署辅助——它们是写来在车上实际运行的 OpenART 硬件上跑的，不是独立的桌面示例。
+视觉部分主要由么林坤负责。Python 脚本面向 OpenART 硬件，仓库保留了原始文件。
 
-## 文件列表
+## 命令与部署记录
 
-- `firmware/openart/art_up.py`：上位 OpenART 脚本。
-- `firmware/openart/art_down.py`：下位 OpenART 脚本。
-- `firmware/openart/down/main.py`：可部署的下位板脚本副本。
-- `firmware/openart/down/cmm_load.py`：模型/配置加载辅助。
-- `firmware/openart/down/cmm_cfg.csv`：配置表。
-- `firmware/openart/down/labels*.txt`：标签文件。
-- `firmware/openart/README.zh-CN.txt`：原始部署说明。
+| 任务 | 原始说明 | 存档源码 |
+|---|---|---|
+| 待机 | 切换功能前先发 0 | [主控](../firmware/rt1064/project/code/box_logic_code.c#L223)写入字符 `'0'`。说明未注明字节编码。 |
+| 卡片、字母和数字分类 | 上位板，命令 1、2、3 | [art_down.py](../firmware/openart/art_down.py#L165-L299)分别比较 `0x01`、`0x02`、`0x03`。[down/main.py](../firmware/openart/down/main.py)与它逐字节相同。 |
+| 目标检测 | 下位板，命令 4 | [art_up.py](../firmware/openart/art_up.py#L102-L131)判断 `0x04`，调用 `tf.detect`。 |
+| 安装 | 脚本在对应 SD 卡上改名为 `main.py`，做了标记的卡用于目标检测 | [down 目录](../firmware/openart/down/)保留了标签、配置表和加载脚本。仓库缺少训练好的模型文件，文件名也不足以推断实际安装位置。 |
 
-## 运行时命令模式
+## 串口里传了什么？
 
-RT1064 通过串口和 OpenART 模块通信，用的是一个简单的命令约定。每个命令的含义如下：
+- **命令字节。** [box_logic_code.c](../firmware/rt1064/project/code/box_logic_code.c#L144)向 `UART_INDEX_2` 写入字符 `'1'`，即 ASCII `0x31`。[art_down.py](../firmware/openart/art_down.py#L133-L165)读出当前可用字节，把整段结果与单字节 `0x01` 比较。即使这次只收到一个字节，这两个值也不同。
+- **分类回帧。** [art_down.py](../firmware/openart/art_down.py#L126-L131)在 `0x7A` 与 `0x77` 之间放一个结果字节。[主控 UART 2 接收逻辑](../firmware/rt1064/project/code/wir_usart.c#L148-L182)把第一字节写入 `op_reg_mode`，第二字节写入 `op_reg_num`。若只收到一个载荷字节，这一帧就无法更新后者。
+- **检测回帧。** [art_up.py](../firmware/openart/art_up.py#L50-L61)在相同的帧头和帧尾之间发送 X、Y 两个偏差的绝对值。[主控 UART 4 接收逻辑](../firmware/rt1064/project/code/wir_usart.c#L74-L125)读取两个坐标字段。字段数量相同仍不足以确认实车接线和数值含义。
 
-| 命令 | 含义 |
-|---|---|
-| `0` | 待机 / 关闭主动识别 |
-| `1` | 上位 OpenART 识别卡片 |
-| `2` | 上位 OpenART 识别字母 |
-| `3` | 上位 OpenART 识别数字 `1`、`2`、`3` |
-| `4` | 下位 OpenART 执行目标检测 |
-
-有一点值得说一下：切换功能的时候，要先发 `0` 让所有模块进入待机状态，然后再发目标模式的命令。这是我们在早期测试时踩过的坑，当时出现了一些莫名其妙的行为，后来才发现是这个顺序问题。
-
-## 模型说明
-
-仓库里保留了 OpenART 的脚本和标签文件，能看出视觉端是怎么工作的。实际的训练模型文件没有包含在这里。如果后续要加入训练好的模型，建议在模型文件旁边记录一下数据集来源、类别、输入尺寸、量化方式和目标硬件——以后的自己会感谢现在的自己。
+要确定最终配对，还需要同一次运行的 RT1064 固件版本、UART 接线、两张 SD 卡内容和原始通信记录。当前保留原始命令表作历史参考。

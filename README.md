@@ -1,23 +1,20 @@
 # Smart Car Vision Platform
 
-RT1064 firmware, OpenART scripts, PCB design files, IMU notes, and field bring-up records from our project for the 19th National Undergraduate Smart Car Competition, Vision Group. The team received a regional Second Prize.
+Start with two boards from our competition car. I designed the RT1064 mainboard and dual DRV8701E motor driver using Seekfree reference circuits, selected components, soldered the boards and helped bring them up. My teammates handled firmware, vision and mechanics. We won **Second Prize at the regional round** of the 19th National Undergraduate Smart Car Competition, Vision Group.
 
-The task combined autonomous driving with target-board detection, classification, transport, and placement. Getting the car to complete that chain required the main controller, track camera, OpenART recognition modules, four-mecanum-wheel chassis, encoder/IMU feedback, servo and electromagnet mechanisms, and custom PCBs to work as one system.
+[Original boards and the Astra A1 comparison](docs/pcb-review-2026-10.md) · [OpenART protocol discrepancies](docs/openart-vision.md) · [中文说明](#中文说明)
 
-![Competition vehicle](hardware/pcb/PCB_main-board-v2_2026-05-22.png)
+![RT1064 mainboard v2 PCB layout](hardware/pcb/PCB_main-board-v2_2026-05-22.png)
+
+*RT1064 mainboard v2, preserved PCB export. The exact revision fitted to the competition car remains unconfirmed.*
+
+In October 2026, Astra generated a separate KiCad A1 design. The [review](docs/pcb-review-2026-10.md) compares component placement, hand-soldering access and assembly constraints. A1 remains unbuilt. The original EasyEDA Pro projects, imported copies and native KiCad designs were checked under different rules, so their violation counts cannot rank the boards’ electrical performance.
 
 ## Competition Task
 
 The car starts from the designated area and uses the track as a ground-guidance map. It must find target boards placed beside the track or stacked around ring/cross-loop areas, identify their category, and move them to the corresponding placement zones.
 
-The resulting engineering chain is:
-
-1. stabilize four-wheel motion and track following;
-2. locate a target board and approach it;
-3. classify it through OpenART;
-4. map recognition output into mission and storage-box states;
-5. actuate motors, servos, and electromagnets to collect and place the board;
-6. use encoders, IMU feedback, serial logs, and repeated field tests to tune the complete vehicle.
+The track camera and encoder/IMU feedback guide the four mecanum wheels. OpenART handles detection and classification. The RT1064 uses the recognition result to coordinate the storage box, servos and electromagnets for pickup and placement.
 
 See [docs/competition-task.md](docs/competition-task.md) for the 19th Vision Group context and its mapping to this repository.
 
@@ -40,20 +37,16 @@ flowchart LR
 | Path | Contents |
 |---|---|
 | `firmware/rt1064/project/code/` | Main control modules for motion, tracking, mission state, encoders, motors, servos, IMU, UART, filtering, card/box logic, and debugging. |
-| `firmware/openart/` | OpenART runtime and deployment scripts plus label files. These Python files run on the vision module; they are not desktop simulation code. |
+| `firmware/openart/` | OpenART runtime and deployment scripts plus label files. The Python files target the vision modules. |
 | `hardware/pcb/` | EasyEDA Pro projects and schematic/PCB exports for the competition-stage boards. |
 | `hardware/imu/` | IMU660RA configuration and tuning notes. |
 | `docs/bringup-log.md` | A chronology of PID tuning, path tracking, OpenART integration, ring logic, servo behavior, and board bring-up. |
-| `docs/openart-vision.md` | OpenART modes, serial protocol, labels, and deployment workflow. |
+| `docs/openart-vision.md` | Comparison of the recorded command map, scripts and UART payloads. The deployed pairing remains unconfirmed. |
 | `docs/hardware.md` | Board interfaces and electrical notes. |
 | `docs/system-architecture.md` | Control and data-flow diagram. |
 | `docs/contribution-scope.md` | Team roles and reuse notes. |
 
-## October 2026 review
-
-A later [PCB comparison and design review](docs/pcb-review-2026-10.md) records the original boards, an independent **Astra-generated KiCad A1 candidate**, native checks, geometry/part-identity findings and the limits of the explanatory models. Original competition artifacts remain preserved.
-
-## Firmware And Hardware Notes
+## Firmware and hardware notes
 
 The repository preserves the competition-stage application code and MDK project metadata. Building the RT1064 firmware requires the board support package, startup files, compiler configuration, and peripheral libraries that match the original development board.
 
@@ -81,22 +74,17 @@ This is a mixed-authorship team project. The root Apache-2.0 license applies onl
 
 # 中文说明
 
-本仓库整理的是第十九届全国大学生智能汽车竞赛视觉组项目中的 RT1064 固件、OpenART 脚本、PCB 设计、IMU 笔记和实车调试记录。团队获区域赛二等奖。
+先看车上的两块板。我参考逐飞电路，完成 RT1064 主板和双 DRV8701E 电机驱动板的选型、原理图与 PCB 设计、焊接，并参与板级调试。队友负责主程序、视觉与机械结构。我们在第十九届全国大学生智能汽车竞赛视觉组获**区域赛二等奖**。
 
-赛题把自主行驶、目标板检测与分类、搬运和放置连成一条完整任务链。要让它在实车上运行，需要 RT1064 主控、赛道摄像头、OpenART 识别模块、四麦轮底盘、编码器/IMU 反馈、舵机和电磁铁机构，以及自制 PCB 协同工作。
+[主板 v2](hardware/pcb/PCB_main-board-v2_2026-05-22.png) · [电机驱动板](hardware/pcb/PCB_driver-board_2026-05-22.png) · [OpenART 串口记录与脚本差异](docs/openart-vision.md)
+
+2026 年 10 月，Astra 用 KiCad 画了另一套 A1 候选板。我把两套设计放在一起，[比较元件布局、手焊空间与贴片装配条件](docs/pcb-review-2026-10.md)。A1 尚未制板实测，现存的主板 v2 导出也未确认与比赛实装版本完全一致。嘉立创 EDA 专业版原工程、转换副本与 KiCad 原生设计使用的检查规则有差异，不能凭违规项数量判断谁的电气性能更好。
 
 ## 赛题任务
 
 车辆从指定区域出发，以赛道作为地面引导，在赛道旁和圆环/十字区域寻找散落或堆叠的目标板，识别类别后搬运到对应放置区。
 
-工程链路可以概括为：
-
-1. 稳定四轮运动和赛道循迹；
-2. 搜索目标板并完成近距离接近；
-3. 通过 OpenART 完成分类；
-4. 把识别结果映射到任务状态和分类箱逻辑；
-5. 控制电机、舵机和电磁铁完成取放；
-6. 结合编码器、IMU、串口日志和现场测试反复联调。
+赛道摄像头、编码器与 IMU 为四麦轮底盘提供循迹和运动反馈。OpenART 负责目标检测与分类，RT1064 根据识别结果协调分类箱、舵机和电磁铁，完成取放。
 
 详细背景见 [docs/competition-task.md](docs/competition-task.md)。
 
@@ -119,18 +107,14 @@ flowchart LR
 | 路径 | 内容 |
 |---|---|
 | `firmware/rt1064/project/code/` | 运动、循迹、任务状态、编码器、电机、舵机、IMU、串口、滤波、卡片/分类箱和调试模块。 |
-| `firmware/openart/` | OpenART 运行与部署脚本、标签文件。这些 Python 文件运行在视觉模块上，不是后来添加的桌面仿真。 |
+| `firmware/openart/` | OpenART 运行与部署脚本、标签文件。这些 Python 文件面向视觉模块。 |
 | `hardware/pcb/` | 竞赛阶段的嘉立创 EDA Pro 工程、原理图和 PCB 导出。 |
 | `hardware/imu/` | IMU660RA 配置和调参记录。 |
 | `docs/bringup-log.md` | PID、循迹、OpenART、圆环逻辑、舵机和板级调试时间线。 |
-| `docs/openart-vision.md` | OpenART 模式、串口协议、标签和部署流程。 |
+| `docs/openart-vision.md` | 原始命令表、脚本与串口载荷的差异。实车部署配对待核。 |
 | `docs/hardware.md` | 板卡接口和电气说明。 |
 | `docs/system-architecture.md` | 控制与数据流。 |
 | `docs/contribution-scope.md` | 团队分工与复用说明。 |
-
-## 2026 年 10 月复盘
-
-新增[PCB 对照与设计复盘](docs/pcb-review-2026-10.md)，分别记录本人原版、**Astra 绘制的独立 KiCad A1 候选**、原生检查、几何/选型发现与解释性模型的范围。竞赛原件继续保留。
 
 ## 固件与 PCB 说明
 
