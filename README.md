@@ -2,7 +2,7 @@
 
 Start with two boards from our competition car. I designed the RT1064 mainboard and dual DRV8701E motor driver using Seekfree reference circuits, selected components, soldered the boards and helped bring them up. My teammates handled firmware, vision and mechanics. We won **Second Prize at the regional round** of the 19th National Undergraduate Smart Car Competition, Vision Group.
 
-[Original boards and the Astra A1 comparison](docs/pcb-review-2026-10.md) · [OpenART protocol discrepancies](docs/openart-vision.md) · [中文说明](#中文说明)
+[Original boards and the Astra A1 comparison](docs/pcb-review-2026-10.md) · [Control pseudocode](docs/system-architecture.md) · [OpenART protocol discrepancies](docs/openart-vision.md) · [中文说明](#中文说明)
 
 ![RT1064 mainboard v2 PCB layout](hardware/pcb/PCB_main-board-v2_2026-05-22.png)
 
@@ -43,12 +43,12 @@ flowchart LR
 | `docs/bringup-log.md` | A chronology of PID tuning, path tracking, OpenART integration, ring logic, servo behavior, and board bring-up. |
 | `docs/openart-vision.md` | Comparison of the recorded command map, scripts and UART payloads. The deployed pairing remains unconfirmed. |
 | `docs/hardware.md` | Board interfaces and electrical notes. |
-| `docs/system-architecture.md` | Control and data-flow diagram. |
+| `docs/system-architecture.md` | Track error, wheel targets and card handling, with links to the C functions. |
 | `docs/contribution-scope.md` | Team roles and reuse notes. |
 
 ## Firmware and hardware notes
 
-The repository preserves the competition-stage application code and MDK project metadata. Building the RT1064 firmware requires the board support package, startup files, compiler configuration, and peripheral libraries that match the original development board.
+The archive contains RT1064 application modules. The [MDK project](firmware/rt1064/project/mdk/rt1064.uvprojx#L388-L411) references `user/src/main.c`, `user/src/isr.c` and `user/inc/isr.h` that are missing here. That leaves the main loop and interrupt schedule unconfirmed. A rebuild also needs matching board support, startup files, compiler settings and peripheral libraries.
 
 The PCB files are design snapshots from the competition iteration. They are useful for reviewing power distribution, connectors, interfaces, and driver-board evolution, but they should receive a fresh electrical-rule, footprint, connector-label, and manufacturing review before another fabrication run.
 
@@ -76,7 +76,7 @@ This is a mixed-authorship team project. The root Apache-2.0 license applies onl
 
 先看车上的两块板。我参考逐飞电路，完成 RT1064 主板和双 DRV8701E 电机驱动板的选型、原理图与 PCB 设计、焊接，并参与板级调试。队友负责主程序、视觉与机械结构。我们在第十九届全国大学生智能汽车竞赛视觉组获**区域赛二等奖**。
 
-[主板 v2](hardware/pcb/PCB_main-board-v2_2026-05-22.png) · [电机驱动板](hardware/pcb/PCB_driver-board_2026-05-22.png) · [OpenART 串口记录与脚本差异](docs/openart-vision.md)
+[主板 v2](hardware/pcb/PCB_main-board-v2_2026-05-22.png) · [电机驱动板](hardware/pcb/PCB_driver-board_2026-05-22.png) · [控制流程伪代码](docs/system-architecture.md) · [OpenART 串口记录与脚本差异](docs/openart-vision.md)
 
 2026 年 10 月，Astra 用 KiCad 画了另一套 A1 候选板。我把两套设计放在一起，[比较元件布局、手焊空间与贴片装配条件](docs/pcb-review-2026-10.md)。A1 尚未制板实测，现存的主板 v2 导出也未确认与比赛实装版本完全一致。嘉立创 EDA 专业版原工程、转换副本与 KiCad 原生设计使用的检查规则有差异，不能凭违规项数量判断谁的电气性能更好。
 
@@ -113,12 +113,12 @@ flowchart LR
 | `docs/bringup-log.md` | PID、循迹、OpenART、圆环逻辑、舵机和板级调试时间线。 |
 | `docs/openart-vision.md` | 原始命令表、脚本与串口载荷的差异。实车部署配对待核。 |
 | `docs/hardware.md` | 板卡接口和电气说明。 |
-| `docs/system-architecture.md` | 控制与数据流。 |
+| `docs/system-architecture.md` | 循迹偏差、轮速目标与卡片取放，附 C 函数定位。 |
 | `docs/contribution-scope.md` | 团队分工与复用说明。 |
 
 ## 固件与 PCB 说明
 
-仓库保留竞赛阶段的应用层代码和 MDK 工程元数据。编译 RT1064 固件还需要与原开发板匹配的板级支持包、启动文件、编译器配置和外设库。
+仓库保留了 RT1064 应用模块。[MDK 工程](firmware/rt1064/project/mdk/rt1064.uvprojx#L388-L411)引用的 `user/src/main.c`、`user/src/isr.c` 和 `user/inc/isr.h` 均缺失，无法确认主循环与中断调度。重新编译还需要与原开发板匹配的板级支持包、启动文件、编译器配置和外设库。
 
 PCB 文件记录了竞赛阶段的设计迭代。它们可以用于复盘配电、接口和驱动板演变，但再次打样前仍应重新执行电气规则、封装、连接器标注和可制造性检查。
 
