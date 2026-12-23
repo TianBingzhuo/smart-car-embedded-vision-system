@@ -1,5 +1,9 @@
 # Smart Car Vision Platform
 
+> **许可证变更 · MITNC-1.0**　从本版起，维护者在指定硬件与复盘文档中的原创文字由 Apache-2.0 调整为 MITNC-1.0。本次变更不含PCB、固件、代码片段、模型、队友成果、参考电路和厂商文件。 [许可全文](LICENSES/LicenseRef-MITNC-1.0.txt) · [范围清单](LICENSE_SCOPE.md)
+>
+> **Licence change · MITNC-1.0**  This release changes the licence from Apache-2.0 to MITNC-1.0 for the maintainer’s own text in the listed hardware and review documents. This change excludes PCB designs, firmware, code snippets, models, teammates’ work, reference circuits and vendor files. [Licence](LICENSES/LicenseRef-MITNC-1.0.txt) · [Scope](LICENSE_SCOPE.md)
+
 Start with two boards from our competition car. I designed the RT1064 mainboard and dual DRV8701E motor driver using Seekfree reference circuits, selected components, soldered the boards and helped bring them up. My teammates handled firmware, vision and mechanics. We won **Second Prize at the regional round** of the 19th National Undergraduate Smart Car Competition, Vision Group.
 
 [Original boards and the Astra A1 comparison](docs/pcb-review-2026-10.md) · [Control pseudocode](docs/system-architecture.md) · [OpenART protocol discrepancies](docs/openart-vision.md) · [中文说明](#中文说明)
