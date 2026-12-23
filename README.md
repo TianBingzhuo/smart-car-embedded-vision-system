@@ -66,6 +66,10 @@ The vehicle and competition result were produced by the full team.
 | 么林坤 | Vision system and OpenART recognition work. |
 | 田秉卓 | PCB design, soldering, board iteration, and hardware bring-up support; maintains this repository. |
 
+## Maintenance and contributions
+
+This competition project is archived. The maintainer has limited time and may use AI tools to update the notes or refactor the maintainer’s own code. Corrections, protocol clarifications and hardware reviews are welcome as pull requests and will be reviewed as time permits. Distinguish unbuilt designs from tested boards and retain team and vendor credits. There is no fixed review or release schedule, and not every pull request can be merged.
+
 ## License And Reuse
 
 This is a mixed-authorship team project. The root Apache-2.0 license applies only to material whose author has granted that license. Firmware, vision code, mechanical work, and PCB artifacts retain their respective authorship. See [LICENSE_SCOPE.md](LICENSE_SCOPE.md) and [NOTICE](NOTICE).
@@ -133,6 +137,10 @@ PCB 文件记录了竞赛阶段的设计迭代。它们可以用于复盘配电�
 | 黄得时 | 机械结构与机构相关工作。 |
 | 么林坤 | 视觉系统与 OpenART 识别。 |
 | 田秉卓 | PCB 设计、焊接、板级迭代和硬件联调支持；维护本仓库。 |
+
+## 维护与贡献
+
+这是竞赛项目存档。维护者个人时间有限，按需借助 AI 工具整理资料或重构自有代码。欢迎提交勘误、协议说明和硬件复核 PR，维护者会尽量审阅，酌情采纳。请区分未制板设计与实测硬件，保留队友及厂商署名。回复和发布没有固定时间，也无法保证每个 PR 都会合并。
 
 ## 许可与复用
 
